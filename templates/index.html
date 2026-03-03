@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Advanced To-Do App</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+    <div class="container">
+        <h1>📝 My To-Do List</h1>
+
+        <form action="/" method="get" class="search-form">
+            <input type="text" name="filter" placeholder="🔍 Search tasks..." class="search-input">
+            <button type="submit" class="search-btn">Search</button>
+        </form>
+
+        <form action="/add" method="post" class="add-form">
+            <input type="text" name="title" placeholder="Task title" required class="task-input">
+            <input type="text" name="category" placeholder="Category" required class="category-input">
+            <button type="submit" class="add-btn">+ Add Task</button>
+        </form>
+
+        <div class="tasks-container">
+            {% if tasks %}
+            {% for task in tasks %}
+            <div class="task-card {% if task.completed %}completed{% endif %}">
+                <div class="task-header">
+                    <a href="/toggle/{{ task.id }}" class="checkbox">{% if task.completed %}✓{% endif %}</a>
+                    <div class="task-info">
+                        <h3 class="task-title">{{ task.title }}</h3>
+                        <div class="task-meta">
+                            <span class="category">📁 {{ task.category }}</span>
+                            <span class="date">🕒 {{ task.created }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button onclick="toggleEdit('{{ task.id }}')" class="edit-btn" type="button">✏️ Edit</button>
+                    <a href="/delete/{{ task.id }}" class="delete-btn" onclick="return confirm('Delete this task?')">🗑️
+                        Delete</a>
+                </div>
+                <form action="/edit/{{ task.id }}" method="post" class="edit-form" id="edit-{{ task.id }}"
+                    style="display:none;">
+                    <input type="text" name="title" value="{{ task.title }}" required>
+                    <input type="text" name="category" value="{{ task.category }}" required>
+                    <button type="submit">Save</button>
+                    <button type="button" onclick="toggleEdit('{{ task.id }}'); return false;">Cancel</button>
+                </form>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <p>🎉 No tasks yet! Add one to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function toggleEdit(id) {
+            const form = document.getElementById('edit-' + id);
+            if (!form) return;
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+
+</html>
